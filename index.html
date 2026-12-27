@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Plus</title>
+<style>
+body{font-family:Arial;background:#f3efff;margin:0;padding:16px;color:#2b1055}
+.app{max-width:430px;margin:auto;background:#fff;border-radius:24px;padding:20px}
+h1{color:#6d28d9;margin:0}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:16px 0}
+.tabs button{border:0;padding:9px 12px;border-radius:20px;background:#ede9fe;color:#6d28d9;font-weight:bold}
+.tabs button.active{background:#6d28d9;color:#fff}
+.card{border:2px solid #ede9fe;border-radius:16px;padding:14px;margin:10px 0;display:flex;justify-content:space-between}
+.card.selected{border-color:#6d28d9;background:#f5f3ff}
+.price{color:#6d28d9;font-weight:bold}
+input{width:100%;padding:13px;border:2px solid #ddd;border-radius:12px;box-sizing:border-box;margin:8px 0}
+.buy{width:100%;padding:15px;border:0;border-radius:14px;background:#6d28d9;color:#fff;font-weight:bold}
+.admin{margin-top:24px;background:#2b1055;color:#fff;border-radius:18px;padding:16px}
+</style></head><body><div class="app">
+<h1>Data Plus</h1><p>Works for all networks. Bundles last their full time.</p>
+<div class="tabs" id="tabs"></div><div id="packages"></div>
+<input id="phone" placeholder="Enter phone number e.g. 07XXXXXXXX">
+<button class="buy" onclick="buy()">Buy Bundle</button><p id="msg"></p>
+<div class="admin"><h3>Bundle Maker (Admin)</h3>
+<p>Sales: KES <span id="sales">0</span> | Profit: KES <span id="profit">0</span> | Orders: <span id="orders">0</span></p>
+<input id="newSize" placeholder="Size e.g. 3GB">
+<input id="newPrice" type="number" placeholder="Price KES">
+<input id="newCost" type="number" placeholder="Your cost KES">
+<input id="newTime" placeholder="Lasts e.g. 7 days">
+<button class="buy" onclick="createBundle()">Create Bundle</button></div></div>
+<script>
+let data={Hourly:[["500MB",15,9,"1 hour"],["1GB",25,15,"1 hour"],["2GB",40,24,"3 hours"],["5GB",80,50,"6 hours"]],Daily:[["250MB",20,12,"24 hours"],["1GB",79,50,"24 hours"],["2GB",119,75,"24 hours"],["5GB",249,160,"24 hours"]],Weekly:[["2GB",199,125,"7 days"],["5GB",399,260,"7 days"],["10GB",699,460,"7 days"],["20GB",1199,800,"7 days"]],Monthly:[["5GB",499,330,"30 days"],["10GB",749,500,"30 days"],["20GB",1299,880,"30 days"],["50GB",2799,1900,"30 days"],["100GB",4999,3400,"30 days"]],Yearly:[["60GB",4999,3400,"12 months"],["120GB",8999,6200,"12 months"],["240GB",15999,11000,"12 months"],["600GB",34999,24000,"12 months"]]};
+let currentTab="Hourly",selected=null,sales=0,profit=0,orders=0;
+function render(){tabs.innerHTML=Object.keys(data).map(t=>`<button class="${t==currentTab?'active':''}" onclick="currentTab='${t}';selected=null;render()">${t}</button>`).join("");
+packages.innerHTML=data[currentTab].map((p,i)=>`<div class="card ${selected==i?'selected':''}" onclick="selected=${i};render()"><div><b>${p[0]}</b><br><small>Lasts ${p[3]}</small></div><div class="price">KES ${p[1]}</div></div>`).join("");}
+function buy(){let ph=phone.value.trim();if(selected==null)return alert("Choose a bundle first");if(ph.length<10)return alert("Enter correct phone number");let p=data[currentTab][selected];sales+=p[1];profit+=p[1]-p[2];orders++;document.getElementById("sales").textContent=sales;document.getElementById("profit").textContent=profit;document.getElementById("orders").textContent=orders;msg.innerHTML=`Pay with Mobile Money: KES ${p[1]}<br>${p[0]} sent to ${ph}<br>Expires after ${p[3]} from now.`;}
+function createBundle(){if(!newSize.value||!newPrice.value||!newTime.value)return alert("Fill size, price and time");data[currentTab].push([newSize.value,+newPrice.value,+newCost.value||0,newTime.value]);render();alert(newSize.value+" added");}
+render();
+</script></body></html>
