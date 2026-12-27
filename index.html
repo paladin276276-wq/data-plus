@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6d28d9">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
 <title>Data Plus</title>
 <style>
 body{font-family:Arial;background:#f3efff;margin:0;padding:16px;color:#2b1055}
@@ -13,10 +16,12 @@ h1{color:#6d28d9;margin:0}
 .card.selected{border-color:#6d28d9;background:#f5f3ff}
 .price{color:#6d28d9;font-weight:bold}
 input{width:100%;padding:13px;border:2px solid #ddd;border-radius:12px;box-sizing:border-box;margin:8px 0}
-.buy{width:100%;padding:15px;border:0;border-radius:14px;background:#6d28d9;color:#fff;font-weight:bold}
+.buy{width:100%;padding:15px;border:0;border-radius:14px;background:#6d28d9;color:#fff;font-weight:bold;margin-top:8px}
+#installBtn{display:none;background:#16a34a}
 .admin{margin-top:24px;background:#2b1055;color:#fff;border-radius:18px;padding:16px}
 </style></head><body><div class="app">
 <h1>Data Plus</h1><p>Works for all networks. Bundles last their full time.</p>
+<button class="buy" id="installBtn">📲 Install Data Plus App</button>
 <div class="tabs" id="tabs"></div><div id="packages"></div>
 <input id="phone" placeholder="Enter phone number e.g. 07XXXXXXXX">
 <button class="buy" onclick="buy()">Buy Bundle</button><p id="msg"></p>
@@ -35,4 +40,8 @@ packages.innerHTML=data[currentTab].map((p,i)=>`<div class="card ${selected==i?'
 function buy(){let ph=phone.value.trim();if(selected==null)return alert("Choose a bundle first");if(ph.length<10)return alert("Enter correct phone number");let p=data[currentTab][selected];sales+=p[1];profit+=p[1]-p[2];orders++;document.getElementById("sales").textContent=sales;document.getElementById("profit").textContent=profit;document.getElementById("orders").textContent=orders;msg.innerHTML=`Pay with Mobile Money: KES ${p[1]}<br>${p[0]} sent to ${ph}<br>Expires after ${p[3]} from now.`;}
 function createBundle(){if(!newSize.value||!newPrice.value||!newTime.value)return alert("Fill size, price and time");data[currentTab].push([newSize.value,+newPrice.value,+newCost.value||0,newTime.value]);render();alert(newSize.value+" added");}
 render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;installBtn.style.display='block';});
+installBtn.onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;installBtn.style.display='none';}};
 </script></body></html>
